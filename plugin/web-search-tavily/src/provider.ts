@@ -38,6 +38,13 @@ const formatError = (e: unknown): string => {
 export class TavilyWebSearchProvider implements WebSearchProvider {
     id: string = name;
 
+    readonly title = "Tavily Search";
+
+    readonly description = {
+        en: "Searches the web through Tavily. Works with an API key or in keyless mode.",
+        zh: "通过 Tavily 搜索网页，支持 API Key 或 keyless 模式。",
+    };
+
     constructor(readonly config: ReturnType<typeof Config>) { }
 
     available(): boolean {
@@ -105,7 +112,7 @@ export class TavilyWebSearchProvider implements WebSearchProvider {
                     title: r.title,
                     snippet: r.content,
                 })),
-                truncated: true,
+                truncated: false,
             };
         } catch (error: unknown) {
             if (isAbortError(error)) throw new WebError("Taily search aborted", "WEB_ABORTED", { cause: error });

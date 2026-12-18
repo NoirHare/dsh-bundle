@@ -1,4 +1,4 @@
-import type { TranslateNS } from "@deepseek-ai/dsh-client-ui-slots";
+import type { TranslateNS } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type { DirectoryFlowOwnerProps } from "@deepseek-ai/dsh-client-ui-workspace/client";
 import type { DirectoryListing } from "@deepseek-ai/dsh-api-remotes/client";
 
@@ -7,7 +7,7 @@ import useUndoable from "./useUndoable";
 import useResource from "./useResource";
 import useDebounce from "./useDebounce";
 
-import { Button, Input, Modal } from "@deepseek-ai/dsh-client-ui-primitives";
+import { Button, Input, Modal } from "@deepseek-ai/dsh-client-ui-primitives/client";
 
 import clsx from "clsx";
 

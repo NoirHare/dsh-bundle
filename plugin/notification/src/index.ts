@@ -7,6 +7,7 @@ import type {} from "@deepseek-ai/dsh-client-ui-settings/client";
 import type {} from "@deepseek-ai/dsh-client-ui-renderer/client";
 import type {} from "@deepseek-ai/dsh-client-ui-workspace/client";
 import type {} from "@deepseek-ai/dsh-client-ui-session/client";
+import type {} from "@deepseek-ai/dsh-client-ui-session-status/client";
 
 import { type LocaleKeys, en, zh } from "./locales";
 
@@ -31,7 +32,7 @@ const notify = (title: string, body: string, ctx: Context, id: SessionId) => {
 
 export const name = "@noirhare/dsh-ui-notification";
 
-export const inject = ["locale", "slots", "remote", "sessions", "uiWorkspace", "uiSession"];
+export const inject = ["locale", "slots", "remote", "sessions", "uiWorkspace", "uiSession", "uiSession.sessionStatus"];
 
 export const apply = (ctx: Context) => {
     ctx.effect(() => ctx.locale.register(name, { zh, en }), `${name}: locale`);
@@ -46,7 +47,7 @@ export const apply = (ctx: Context) => {
             if (running) return;
 
             const summary = ctx.sessions.list.getSnapshot().byId[id];
-            if (summary?.origin) return;
+            if (summary?.origin === "subagent") return;
 
             notify(t("finished.title"), summary?.displayTitle ?? id, ctx, id);
         });
@@ -62,7 +63,7 @@ export const apply = (ctx: Context) => {
                 if (previous.includes(id)) continue;
 
                 const summary = ctx.sessions.list.getSnapshot().byId[id];
-                if (summary?.origin) continue;
+                if (summary?.origin === "subagent") continue;
 
                 notify(t("waiting.title"), summary?.displayTitle ?? id, ctx, id);
             }

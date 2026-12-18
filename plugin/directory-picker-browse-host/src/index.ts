@@ -30,6 +30,13 @@ export default class BrowseDirectoryPicker extends DirectoryPicker implements Di
 
     kind: "browse" = "browse";
 
+    // DSH 0.3 consumers may capture the capability object across calls; keep one instance.
+    private readonly browseCapability: DirectoryPickerBrowseCapability = {
+        kind: "browse",
+        list: (path, signal) => this.list(path, signal),
+        createDirectory: (path, name) => this.createDirectory(path, name),
+    };
+
     constructor(
         ctx: Context,
         readonly config: ReturnType<typeof BrowseDirectoryPicker.Config>,
@@ -40,14 +47,14 @@ export default class BrowseDirectoryPicker extends DirectoryPicker implements Di
     }
 
     capability(): DirectoryPickerCapability {
-        return this;
+        return this.browseCapability;
     }
 
     async list(path?: string, signal?: AbortSignal): Promise<DirectoryListing> {
         const home = this.config.home.get();
         if (!isFullyQualifiedPath(home)) throw new Error("home must be a fully qualified path");
 
-        if (process.platform === "win32" && (path === undefined || path === "/")) {
+        if (process.platform === "win32" && path === "/") {
             return {
                 path: "/",
                 home,
@@ -60,7 +67,7 @@ export default class BrowseDirectoryPicker extends DirectoryPicker implements Di
         if (path !== undefined && !isFullyQualifiedPath(path)) {
             throw new DirectoryPickerError("directory-unreadable", path, `cannot list "${path}": not a fully qualified path`);
         }
-        const target = Path.resolve(path ?? "/");
+        const target = Path.resolve(path ?? home);
 
         try {
             return {

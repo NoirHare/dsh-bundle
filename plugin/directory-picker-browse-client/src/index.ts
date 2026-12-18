@@ -6,10 +6,12 @@ import type {} from "@deepseek-ai/dsh-client-ui-renderer/client";
 import type { LocaleKeys } from "./locale";
 import { zh, en } from "./locale";
 
+import type { DirectoryFlowSlotName } from "@deepseek-ai/dsh-client-ui-workspace/client";
+
 import type { DirectoryPickerExtraProps } from "./DirectoryPicker";
 import DirectoryPicker from "./DirectoryPicker";
 
-declare module "@deepseek-ai/dsh-client-ui-slots" {
+declare module "@deepseek-ai/dsh-client-ui-slots/client" {
     interface LocaleNamespaceMap {
         [name]: LocaleKeys;
     }
@@ -19,6 +21,13 @@ export const name = "@noirhare/dsh-client-ui-directory-picker-browse";
 
 export const inject = ["locale", "slots", "uiWorkspace"];
 
+// Every directory-flow hole needs an occupant for its "Add workspace…" trigger to show.
+const directoryFlowSlots: readonly DirectoryFlowSlotName[] = [
+    "conversation.hero.workspace.directoryFlow",
+    "sidebar.workspaces.directoryFlow",
+    "workspace.picker.directoryFlow",
+];
+
 export const apply = (ctx: Context) => {
     ctx.effect(() => ctx.locale.register(name, { zh, en }), `${name}: locale`);
 
@@ -27,16 +36,12 @@ export const apply = (ctx: Context) => {
         create: (path: string, name: string) => ctx.uiWorkspace.createDirectory(path, name),
     });
 
-    ctx.slots.inject("conversation.hero.workspace.directoryFlow", () => {
-        return ctx.slots.register(
-            { name: "conversation.hero.workspace.directoryFlow", inject: directoryPickerInject, locale: name },
-            DirectoryPicker,
-        );
-    });
-    ctx.slots.inject("sidebar.workspaces.directoryFlow", () => {
-        return ctx.slots.register(
-            { name: "sidebar.workspaces.directoryFlow", inject: directoryPickerInject, locale: name },
-            DirectoryPicker,
-        );
-    });
+    for (const slot of directoryFlowSlots) {
+        ctx.slots.inject(slot, () => {
+            return ctx.slots.register(
+                { name: slot, inject: directoryPickerInject, locale: name },
+                DirectoryPicker,
+            );
+        });
+    }
 };
