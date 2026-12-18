@@ -17,6 +17,7 @@ export const apply = (ctx: Context) => {
 
         const sections = out.sections.map(s => {
             if (s.name !== SECTION_NAME) return s;
+            if (s.retire === true) return s;
             if (s.text.length === 0) return s;
 
             return { ...s, text: FILE_REFERENCE_PROMPT, interpolate: s.interpolate };

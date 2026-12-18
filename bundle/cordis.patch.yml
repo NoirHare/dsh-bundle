@@ -80,6 +80,9 @@
   disabled: true
 
 # @noirhare/dsh-client-ui-directory-picker-browse
+# DSH 0.3: the adaptive `directory-picker` row would mount its own backend, so keep
+# it disabled and mount the noirhare browse backend as the only `directoryPicker`
+# service. The inserted noirhare client occupies all three directory-flow holes.
 - id: directory-picker
   disabled: true
 
